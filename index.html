@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>新高考选科推荐系统 —— 北京模式（3+3）</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 1020px;
+      margin: 28px auto;
+      padding: 0 16px;
+    }
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff;
+      padding: 28px 32px;
+      border-radius: 14px;
+      box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.25);
+      margin-bottom: 24px;
+    }
+    header h1 {
+      margin: 0 0 8px 0;
+      font-size: 24px;
+      font-weight: 700;
+    }
+    header p {
+      margin: 0;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 14px 0;
+      font-size: 18px;
+      border-left: 4px solid var(--primary);
+      padding-left: 10px;
+    }
+    .desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      font-size: 14px;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 600;
+      color: #334155;
+    }
+    td:first-child, th:first-child {
+      font-weight: 600;
+      text-align: left;
+      padding-left: 16px;
+    }
+    input[type="number"], select {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 14px;
+      text-align: center;
+      background: #fff;
+    }
+    input[type="number"]:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .row-flex {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: center;
+      margin-top: 16px;
+    }
+    .field-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .field-group label {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .field-group input {
+      width: 120px;
+    }
+    .checkbox-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 14px 16px;
+      border-radius: 8px;
+    }
+    .checkbox-box input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      cursor: pointer;
+    }
+    .weight-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-top: 10px;
+    }
+    .weight-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 8px;
+    }
+    .weight-item label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .btn-bar {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    button {
+      padding: 11px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+    #resultSection {
+      display: none;
+    }
+    .alert-warning {
+      background: #fef2f2;
+      border-left: 4px solid var(--danger);
+      color: #991b1b;
+      padding: 14px 16px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      font-size: 14px;
+    }
+    .alert-info {
+      background: #fffbeb;
+      border-left: 4px solid var(--warning);
+      color: #92400e;
+      padding: 14px 16px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      font-size: 14px;
+    }
+    .combo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .combo-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      background: #ffffff;
+    }
+    .combo-card.top1 {
+      border: 2px solid var(--primary);
+      background: #f8faff;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .badge-primary { background: #dbeafe; color: #1e40af; }
+    .badge-gray { background: #e2e8f0; color: #475569; }
+    .combo-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+    .combo-score {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .subj-detail {
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+    .tag-good { color: #059669; font-weight: 600; }
+    .tag-bad { color: #dc2626; font-weight: 600; }
+    .bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+    }
+    .advice-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 28px 0 40px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>数据驱动下的个性化选科推荐系统 —— 北京高考“3+3”模式</h1>
+      <p>基于四维评价指标（学业能力、学业趋势、主观兴趣、等级赋分优势）、熵权法-TOPSIS 综合评价与学科协同效应模型</p>
+    </header>
+
+    <!-- 第一部分：数据输入 -->
+    <div class="card">
+      <h2>1. 成绩、兴趣与全区位置录入</h2>
+      <p class="desc">请填写各科目最近三次正式考试的<strong>年级排名</strong>（数值越小表示成绩越好）、<strong>兴趣评分</strong>（1~10分）及最近一次<strong>全区大致位置区间</strong>（默认预填论文示例数据，可直接修改）。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>科目</th>
+              <th>第1次排名</th>
+              <th>第2次排名</th>
+              <th>第3次排名</th>
+              <th>兴趣评分 (1-10)</th>
+              <th>全区位置（最近一次）</th>
+            </tr>
+          </thead>
+          <tbody id="inputTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="row-flex">
+        <div class="field-group">
+          <label for="totalStudents">年级总人数 (N)：</label>
+          <input type="number" id="totalStudents" min="10" max="5000" value="67" />
+        </div>
+        <span style="font-size:12px;color:#64748b;">* 稳定模式判定阈值 ε₀ 自动取年级总人数的 2%（论文默认：67人时约为 5 名内波动）</span>
+      </div>
+    </div>
+
+    <!-- 第二部分：专业约束与主观权重 -->
+    <div class="card">
+      <h2>2. 专业报考约束与评价指标主观权重</h2>
+      <div class="checkbox-box">
+        <input type="checkbox" id="mustPhyChem" />
+        <div>
+          <label for="mustPhyChem" style="font-weight:600;cursor:pointer;">我计划报考理工类专业，要求必选「物理 + 化学」</label>
+          <div style="font-size:13px;color:#475569;margin-top:2px;">勾选后，系统将锁定物理和化学为必选科目，从剩余四科中优选第三科，并触发低分风险预警检查。</div>
+        </div>
+      </div>
+
+      <details style="margin-top:16px;">
+        <summary style="cursor:pointer;font-size:14px;font-weight:600;color:#2563eb;">高级设置：自定义四维指标主观重要性权重（默认采用论文问卷均值）</summary>
+        <div class="weight-grid">
+          <div class="weight-item">
+            <label><span>当前学业能力</span><span id="w1Val">8.38</span></label>
+            <input type="range" id="w1" min="1" max="10" step="0.01" value="8.38" oninput="document.getElementById('w1Val').textContent=this.value" />
+          </div>
+          <div class="weight-item">
+            <label><span>成绩变化趋势</span><span id="w2Val">7.81</span></label>
+            <input type="range" id="w2" min="1" max="10" step="0.01" value="7.81" oninput="document.getElementById('w2Val').textContent=this.value" />
+          </div>
+          <div class="weight-item">
+            <label><span>学科主观喜好</span><span id="w3Val">8.36</span></label>
+            <input type="range" id="w3" min="1" max="10" step="0.01" value="8.36" oninput="document.getElementById('w3Val').textContent=this.value" />
+          </div>
+          <div class="weight-item">
+            <label><span>等级赋分潜力</span><span id="w4Val">8.02</span></label>
+            <input type="range" id="w4" min="1" max="10" step="0.01" value="8.02" oninput="document.getElementById('w4Val').textContent=this.value" />
+          </div>
+        </div>
+      </details>
+
+      <div class="btn-bar">
+        <button class="btn-primary" onclick="runRecommendation()">生成选科推荐分析报告</button>
+        <button class="btn-secondary" onclick="resetDemoData()">恢复示例数据</button>
+      </div>
+    </div>
+
+    <!-- 第三部分：结果报告 -->
+    <div id="resultSection">
+      <div id="alertContainer"></div>
+
+      <div class="card">
+        <h2>3. 最优与备选三科组合推荐</h2>
+        <div id="topCombosContainer" class="combo-grid"></div>
+      </div>
+
+      <div class="card">
+        <h2>4. 六门学科四维指标与 TOPSIS 综合得分参考</h2>
+        <p class="desc" id="weightSummary"></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>科目</th>
+                <th>能力指标 x₁</th>
+                <th>趋势模式与指标 x₂</th>
+                <th>喜好指标 x₃</th>
+                <th>赋分优势 x₄</th>
+                <th>TOPSIS 综合得分 Cᵢ</th>
+                <th>相对优势条</th>
+              </tr>
+            </thead>
+            <tbody id="subjectScoreBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>5. 针对性学习与选科建议</h2>
+        <div id="adviceContainer"></div>
+      </div>
+
+      <div class="card">
+        <h2>6. 全部可选组合完整排名</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>排名</th>
+                <th>选科组合</th>
+                <th>总目标得分 Z</th>
+                <th>三科单科得分之和 ∑Cᵢ</th>
+                <th>组合协同系数 s_abc</th>
+              </tr>
+            </thead>
+            <tbody id="allCombosBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      模型算法源自《数据驱动下的个性化选科推荐系统——以北京高考“3+3”模式为例》
+    </footer>
+  </div>
+
+  <script>
+    // 1. 全局常量与论文参数定义
+    const SUBJECTS = ['物理', '化学', '生物', '历史', '政治', '地理'];
+
+    // 七种学业趋势奖惩系数 (论文 3.2.2 节 & 附录 C.1)
+    const F1 = 1.452; // 单调进步
+    const F2 = 0.486; // 单调退步
+    const F3 = 1.160; // V型反弹
+    const F4 = 0.805; // A型恶化
+    const F5 = 0.836; // 先退后进未恢复
+    const F6 = 1.057; // 先进后退未恶化
+    const F7 = 1.000; // 稳定
+
+    // 北京市全区排名区间赋分优势均值表 (论文表5 & 附录 C.1)
+    const DISTRICT_INTERVALS = [
+      { label: 'j1 (前10%) [88-100分]', value: 90.0 },
+      { label: 'j2 (10%-20%) [85-88分]', value: 77.5 },
+      { label: 'j3 (20%-30%) [82-85分]', value: 72.5 },
+      { label: 'j4 (30%-40%) [76-79分]', value: 62.5 },
+      { label: 'j5 (40%-50%) [73-76分]', value: 57.5 },
+      { label: 'j6 (50%-60%) [70-73分]', value: 52.5 },
+      { label: 'j7 (60%-70%) [64-70分]', value: 45.0 },
+      { label: 'j8 (70%-80%) [61-64分]', value: 37.5 },
+      { label: 'j9 (80%-90%) [52-61分]', value: 27.5 },
+      { label: 'j10 (90%-100%) [40-52分]', value: 10.0 }
+    ];
+
+    // 20种三科组合协同系数表 (论文表13 & 附录 C.1)
+    const RAW_SYNERGY = {
+      '物理|化学|生物': 0.6425,
+      '历史|地理|政治': 0.4847,
+      '物理|化学|地理': 0.4493,
+      '物理|化学|政治': 0.3348,
+      '物理|化学|历史': 0.3011,
+      '化学|生物|地理': 0.2943,
+      '物理|生物|地理': 0.2938,
+      '物理|历史|地理': 0.2805,
+      '物理|地理|政治': 0.2803,
+      '化学|历史|地理': 0.2762,
+      '物理|生物|政治': 0.2639,
+      '化学|地理|政治': 0.2624,
+      '生物|历史|地理': 0.2576,
+      '化学|生物|政治': 0.2528,
+      '化学|生物|历史': 0.2468,
+      '生物|历史|政治': 0.2456,
+      '物理|生物|历史': 0.2442,
+      '生物|地理|政治': 0.2298,
+      '物理|历史|政治': 0.1955,
+      '化学|历史|政治': 0.1796
+    };
+
+    const SYNERGY_DICT = {};
+    for (const [k, v] of Object.entries(RAW_SYNERGY)) {
+      const key = k.split('|').sort().join('|');
+      SYNERGY_DICT[key] = v;
+    }
+
+    // 论文图9示例数据
+    const DEMO_DATA = {
+      '物理': { r1: 15, r2: 9,  r3: 14, like: 4, distIdx: 1 },
+      '化学': { r1: 24, r2: 13, r3: 9,  like: 6, distIdx: 0 },
+      '生物': { r1: 11, r2: 13, r3: 15, like: 7, distIdx: 1 },
+      '历史': { r1: 15, r2: 21, r3: 16, like: 6, distIdx: 1 },
+      '政治': { r1: 6,  r2: 16, r3: 11, like: 3, distIdx: 1 },
+      '地理': { r1: 18, r2: 5,  r3: 12, like: 6, distIdx: 1 }
+    };
+
+    // 初始化输入表格
+    function initTable() {
+      const tbody = document.getElementById('inputTableBody');
+      tbody.innerHTML = '';
+      SUBJECTS.forEach((subj, idx) => {
+        const d = DEMO_DATA[subj];
+        const optionsHtml = DISTRICT_INTERVALS.map((item, i) =>
+          `<option value="${item.value}" ${i === d.distIdx ? 'selected' : ''}>${item.label}</option>`
+        ).join('');
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${subj}</td>
+          <td><input type="number" id="r1_${idx}" min="1" value="${d.r1}" /></td>
+          <td><input type="number" id="r2_${idx}" min="1" value="${d.r2}" /></td>
+          <td><input type="number" id="r3_${idx}" min="1" value="${d.r3}" /></td>
+          <td><input type="number" id="like_${idx}" min="1" max="10" step="0.5" value="${d.like}" /></td>
+          <td><select id="dist_${idx}">${optionsHtml}</select></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function resetDemoData() {
+      document.getElementById('totalStudents').value = 67;
+      document.getElementById('mustPhyChem').checked = false;
+      document.getElementById('w1').value = 8.38; document.getElementById('w1Val').textContent = '8.38';
+      document.getElementById('w2').value = 7.81; document.getElementById('w2Val').textContent = '7.81';
+      document.getElementById('w3').value = 8.36; document.getElementById('w3Val').textContent = '8.36';
+      document.getElementById('w4').value = 8.02; document.getElementById('w4Val').textContent = '8.02';
+      initTable();
+      document.getElementById('resultSection').style.display = 'none';
+    }
+
+    // 2. 学业趋势模式分类 (对应论文 3.2.2 节)
+    function classifyTrendPattern(ranks, N) {
+      const [p1, p2, p3] = ranks;
+      const delta1 = p2 - p1;
+      const delta2 = p3 - p2;
+      const base = 100 * (1 - (p3 - 1) / (N - 1));
+      const eps0 = Math.max(1.5, N * 0.02); // 年级总人数的2%
+
+      if (Math.abs(delta1) < eps0 && Math.abs(delta2) < eps0) {
+        return { pattern: '稳定（波动很小）', score: base * F7 };
+      }
+      if (delta1 < 0 && delta2 < 0) {
+        return { pattern: '单调进步（持续向好）', score: base * F1 };
+      }
+      if (delta1 > 0 && delta2 > 0) {
+        return { pattern: '单调退步（持续恶化）', score: base * F2 };
+      }
+      if (delta1 > 0 && delta2 < 0 && p3 < p1) {
+        return { pattern: 'V型反弹（先退后进）', score: base * F3 };
+      }
+      if (delta1 < 0 && delta2 > 0 && p3 > p1) {
+        return { pattern: 'A型恶化（先进后退）', score: base * F4 };
+      }
+      if (delta1 > 0 && delta2 < 0 && p3 >= p1) {
+        return { pattern: '先退后进但未完全恢复', score: base * F5 };
+      }
+      if (delta1 < 0 && delta2 > 0 && p3 <= p1) {
+        return { pattern: '先进后退但未完全恶化', score: base * F6 };
+      }
+      return { pattern: '基本稳定', score: base * F7 };
+    }
+
+    // 3. 计算四维原始指标矩阵 X (6x4)
+    function computeIndicators(inputs, N) {
+      const avgRanks = inputs.map(d => (d.r1 + d.r2 + d.r3) / 3);
+      const minRank = Math.min(...avgRanks);
+      const maxRank = Math.max(...avgRanks);
+
+      const matrix = [];
+      const patterns = [];
+
+      for (let i = 0; i < 6; i++) {
+        // x_i1: 学科能力指标
+        const x1 = (maxRank === minRank)
+          ? 50.0
+          : (1 - (avgRanks[i] - minRank) / (maxRank - minRank)) * 100;
+
+        // x_i2: 学业趋势指标
+        const trendRes = classifyTrendPattern([inputs[i].r1, inputs[i].r2, inputs[i].r3], N);
+        patterns.push(trendRes.pattern);
+        const x2 = trendRes.score;
+
+        // x_i3: 学科喜好指标
+        const x3 = inputs[i].like;
+
+        // x_i4: 赋分优势指标
+        const x4 = inputs[i].distVal;
+
+        matrix.push([x1, x2, x3, x4]);
+      }
+      return { matrix, patterns };
+    }
+
+    // 4. 极差标准化矩阵 Y
+    function normalizeMatrix(matrix) {
+      const normed = Array.from({ length: 6 }, () => [0, 0, 0, 0]);
+      for (let j = 0; j < 4; j++) {
+        const col = matrix.map(row => row[j]);
+        const minv = Math.min(...col);
+        const maxv = Math.max(...col);
+        for (let i = 0; i < 6; i++) {
+          normed[i][j] = (maxv === minv) ? 0.5 : (col[i] - minv) / (maxv - minv);
+        }
+      }
+      return normed;
+    }
+
+    // 5. 熵权法计算客观权重并组合主观权重
+    function computeWeights(normed, subWeights) {
+      const g = [];
+      const ln6 = Math.log(6);
+
+      for (let j = 0; j < 4; j++) {
+        const colSum = normed.reduce((acc, row) => acc + row[j], 0);
+        let e = 0;
+        if (colSum === 0) {
+          e = 1;
+        } else {
+          let sumPLnP = 0;
+          for (let i = 0; i < 6; i++) {
+            let p = normed[i][j] / colSum;
+            if (p === 0) p = 1e-10;
+            sumPLnP += p * Math.log(p);
+          }
+          e = -sumPLnP / ln6;
+        }
+        g.push(Math.max(0, 1 - e));
+      }
+
+      const gSum = g.reduce((a, b) => a + b, 0);
+      const wObj = gSum === 0 ? [0.25, 0.25, 0.25, 0.25] : g.map(val => val / gSum);
+
+      const subSum = subWeights.reduce((a, b) => a + b, 0);
+      const wSub = subWeights.map(val => val / subSum);
+
+      const combined = wObj.map((wo, j) => wo * wSub[j]);
+      const combSum = combined.reduce((a, b) => a + b, 0);
+      const wFinal = combSum === 0 ? wSub : combined.map(c => c / combSum);
+
+      return { wObj, wSub, wFinal };
+    }
+
+    // 6. TOPSIS 综合评价
+    function topsis(normed, weights) {
+      const weighted = normed.map(row => row.map((val, j) => val * weights[j]));
+      const idealBest = [];
+      const idealWorst = [];
+
+      for (let j = 0; j < 4; j++) {
+        const col = weighted.map(r => r[j]);
+        idealBest.push(Math.max(...col));
+        idealWorst.push(Math.min(...col));
+      }
+
+      return weighted.map(row => {
+        let dBestSq = 0;
+        let dWorstSq = 0;
+        for (let j = 0; j < 4; j++) {
+          dBestSq += Math.pow(row[j] - idealBest[j], 2);
+          dWorstSq += Math.pow(row[j] - idealWorst[j], 2);
+        }
+        const dBest = Math.sqrt(dBestSq);
+        const dWorst = Math.sqrt(dWorstSq);
+        const score = dWorst / (dBest + dWorst + 1e-8);
+        return { score, dBest, dWorst };
+      });
+    }
+
+    // 7. 组合优化 (穷举 C(6,3)=20 种组合)
+    function combineOptimize(topsisScores, mustPhyChem) {
+      const allCombs = [];
+      if (mustPhyChem) {
+        // 锁定物理(0)和化学(1)
+        for (let k = 2; k < 6; k++) {
+          allCombs.push([0, 1, k]);
+        }
+      } else {
+        for (let i = 0; i < 4; i++) {
+          for (let j = i + 1; j < 5; j++) {
+            for (let k = j + 1; k < 6; k++) {
+              allCombs.push([i, j, k]);
+            }
+          }
+        }
+      }
+
+      const results = allCombs.map(indices => {
+        const names = indices.map(idx => SUBJECTS[idx]);
+        const sumC = indices.reduce((acc, idx) => acc + topsisScores[idx].score, 0);
+        const key = [...names].sort().join('|');
+        const syn = SYNERGY_DICT[key] || 0;
+        const total = sumC + syn;
+        return { indices, names, total, sumC, syn };
+      });
+
+      results.sort((a, b) => b.total - a.total);
+      return results;
+    }
+
+    // 8. 执行计算并渲染报告
+    function runRecommendation() {
+      const N = parseInt(document.getElementById('totalStudents').value, 10);
+      if (isNaN(N) || N < 5) {
+        alert('请输入有效的年级总人数（至少大于5人）！');
+        return;
+      }
+
+      const inputs = [];
+      for (let i = 0; i < 6; i++) {
+        const r1 = parseFloat(document.getElementById(`r1_${i}`).value);
+        const r2 = parseFloat(document.getElementById(`r2_${i}`).value);
+        const r3 = parseFloat(document.getElementById(`r3_${i}`).value);
+        const like = parseFloat(document.getElementById(`like_${i}`).value);
+        const distVal = parseFloat(document.getElementById(`dist_${i}`).value);
+
+        if ([r1, r2, r3, like].some(v => isNaN(v)) || r1 < 1 || r2 < 1 || r3 < 1 || r1 > N || r2 > N || r3 > N) {
+          alert(`「${SUBJECTS[i]}」的排名输入有误，请确保在 1 到 ${N} 之间！`);
+          return;
+        }
+        if (like < 1 || like > 10) {
+          alert(`「${SUBJECTS[i]}」的兴趣评分需在 1 到 10 分之间！`);
+          return;
+        }
+        inputs.push({ r1, r2, r3, like, distVal });
+      }
+
+      const mustPhyChem = document.getElementById('mustPhyChem').checked;
+      const subWeights = [
+        parseFloat(document.getElementById('w1').value),
+        parseFloat(document.getElementById('w2').value),
+        parseFloat(document.getElementById('w3').value),
+        parseFloat(document.getElementById('w4').value)
+      ];
+
+      // 核心算法执行
+      const { matrix, patterns } = computeIndicators(inputs, N);
+      const normed = normalizeMatrix(matrix);
+      const { wObj, wSub, wFinal } = computeWeights(normed, subWeights);
+      const topsisRes = topsis(normed, wFinal);
+      const rankedCombos = combineOptimize(topsisRes, mustPhyChem);
+      const unconstrainedCombos = combineOptimize(topsisRes, false);
+
+      // 渲染预警与差异极小提示
+      const alertBox = document.getElementById('alertContainer');
+      alertBox.innerHTML = '';
+
+      // 特殊情况 3.8.3：低分预警机制
+      if (mustPhyChem) {
+        const avgAbility = matrix.reduce((s, r) => s + r[0], 0) / 6;
+        const avgAdv = matrix.reduce((s, r) => s + r[3], 0) / 6;
+        const warnings = [];
+        [0, 1].forEach(idx => {
+          if (matrix[idx][0] < avgAbility * 0.5 || matrix[idx][3] < avgAdv * 0.5) {
+            warnings.push(SUBJECTS[idx]);
+          }
+        });
+        if (warnings.length > 0) {
+          const freeTop = unconstrainedCombos[0];
+          alertBox.innerHTML += `
+            <div class="alert-warning">
+              <strong>⚠️ 低分风险预警（特殊约束提醒）：</strong>您勾选了必选「物理+化学」，但您的<strong>${warnings.join('、')}</strong>当前学业能力或赋分优势显著低于其他科目均值（低于50%）。若不强制限制专业覆盖，系统测算的最优组合为<strong>「${freeTop.names.join(' + ')}」</strong>（总分 ${freeTop.total.toFixed(4)}），建议结合自身实力审慎权衡。
+            </div>
+          `;
+        }
+      }
+
+      // 特殊情况 3.8.2：差异极小约束 (阈值 delta = 0.1)
+      if (rankedCombos.length > 1 && (rankedCombos[0].total - rankedCombos[1].total) < 0.1) {
+        const closeNames = rankedCombos
+          .filter(c => (rankedCombos[0].total - c.total) < 0.1)
+          .map(c => `「${c.names.join('+')}」(${c.total.toFixed(4)})`)
+          .join('、');
+        alertBox.innerHTML += `
+          <div class="alert-info">
+            <strong>💡 备选方案接近提示：</strong>多个组合的综合目标得分非常接近（差值小于 0.1）：${closeNames}。您可根据下方的四维优势指标进一步微调选择。
+          </div>
+        `;
+      }
+
+      // 渲染 Top 2 推荐卡片
+      const dimNames = ['学业能力', '学业趋势', '主观兴趣', '赋分潜力'];
+      const topContainer = document.getElementById('topCombosContainer');
+      topContainer.innerHTML = '';
+
+      rankedCombos.slice(0, 2).forEach((combo, rankIdx) => {
+        const subjDetailsHtml = combo.indices.map(idx => {
+          const rowNorm = normed[idx];
+          const pros = [];
+          const cons = [];
+          rowNorm.forEach((v, j) => {
+            if (v >= 0.6) pros.push(dimNames[j]);
+            else if (v <= 0.35) cons.push(dimNames[j]);
+          });
+          return `
+            <div class="subj-detail">
+              <strong>${SUBJECTS[idx]}</strong>（TOPSIS 得分：${topsisRes[idx].score.toFixed(3)}，距正理想解：${topsisRes[idx].dBest.toFixed(3)}）<br/>
+              学业趋势：${patterns[idx]} ｜
+              <span class="tag-good">优势：${pros.length ? pros.join('、') : '各维度均衡'}</span> ｜
+              <span class="tag-bad">需关注：${cons.length ? cons.join('、') : '无明显短板'}</span>
+            </div>
+          `;
+        }).join('');
+
+        const synComment = combo.syn >= 0.45
+          ? '三门学科知识关联紧密、思维模式高度契合，专业覆盖与学习协同效应极强。'
+          : combo.syn >= 0.28
+          ? '三门学科具有一定内在关联性，思维转换难度适中。'
+          : '该组合属于跨学科个性化搭配，可避开部分高竞争群体，需注意不同学科思维方式的切换。';
+
+        topContainer.innerHTML += `
+          <div class="combo-card ${rankIdx === 0 ? 'top1' : ''}">
+            <span class="badge ${rankIdx === 0 ? 'badge-primary' : 'badge-gray'}">
+              ${rankIdx === 0 ? '🏆 最优选科组合推荐' : '🥈 第二备选组合推荐'}
+            </span>
+            <div class="combo-title">${combo.names.join(' + ')}</div>
+            <div class="combo-score">
+              综合目标得分 Z = <strong>${combo.total.toFixed(4)}</strong>（单科得分之和 ${combo.sumC.toFixed(4)} + 协同系数 ${combo.syn.toFixed(4)}）
+            </div>
+            <div style="font-size:13px;color:#334155;"><strong>协同效应分析：</strong>${synComment}</div>
+            ${subjDetailsHtml}
+          </div>
+        `;
+      });
+
+      // 渲染权重说明与六科明细表
+      document.getElementById('weightSummary').innerHTML =
+        `当前组合权重（熵权法客观权重 × 主观权重归一化）：能力 <strong>${(wFinal[0]*100).toFixed(1)}%</strong>，趋势 <strong>${(wFinal[1]*100).toFixed(1)}%</strong>，兴趣 <strong>${(wFinal[2]*100).toFixed(1)}%</strong>，赋分潜力 <strong>${(wFinal[3]*100).toFixed(1)}%</strong>。`;
+
+      const scoreBody = document.getElementById('subjectScoreBody');
+      scoreBody.innerHTML = '';
+      SUBJECTS.forEach((subj, i) => {
+        const s = topsisRes[i].score;
+        scoreBody.innerHTML += `
+          <tr>
+            <td>${subj}</td>
+            <td>${matrix[i][0].toFixed(1)}</td>
+            <td>${patterns[i]} (${matrix[i][1].toFixed(1)})</td>
+            <td>${matrix[i][2].toFixed(1)}</td>
+            <td>${matrix[i][3].toFixed(1)}</td>
+            <td><strong>${s.toFixed(4)}</strong></td>
+            <td>
+              <div class="bar-bg"><div class="bar-fill" style="width:${(s * 100).toFixed(1)}%"></div></div>
+            </td>
+          </tr>
+        `;
+      });
+
+      // 渲染针对性学习建议（针对最优组合）
+      const adviceContainer = document.getElementById('adviceContainer');
+      adviceContainer.innerHTML = '';
+      rankedCombos[0].indices.forEach(idx => {
+        const rowNorm = normed[idx];
+        const tips = [];
+        if (rowNorm[0] < 0.4) tips.push('当前年级排名相对靠后，建议梳理基础知识漏洞，加强高频考点专项训练。');
+        if (rowNorm[1] < 0.4) tips.push(`近期成绩呈现「${patterns[idx]}」，需及时复盘失分原因，调整复习节奏以扭转波动。`);
+        else tips.push(`近期成绩呈现「${patterns[idx]}」，保持当前学习势头，可适当挑战综合压轴题。`);
+        if (rowNorm[2] < 0.4) tips.push('主观兴趣评分偏低，建议结合生活实际应用或前沿科普内容培养学科认同感。');
+        if (rowNorm[3] < 0.4) tips.push('当前全区赋分优势有限，需力争将全区排位向前推进一个等级区间以获取更高赋分收益。');
+
+        adviceContainer.innerHTML += `
+          <div class="advice-box">
+            <strong>【${SUBJECTS[idx]}】</strong> ${tips.join(' ')}
+          </div>
+        `;
+      });
+
+      // 渲染全部可选组合排名
+      const allBody = document.getElementById('allCombosBody');
+      allBody.innerHTML = '';
+      rankedCombos.forEach((c, idx) => {
+        allBody.innerHTML += `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${c.names.join(' + ')}</td>
+            <td><strong>${c.total.toFixed(4)}</strong></td>
+            <td>${c.sumC.toFixed(4)}</td>
+            <td>${c.syn.toFixed(4)}</td>
+          </tr>
+        `;
+      });
+
+      document.getElementById('resultSection').style.display = 'block';
+      document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    initTable();
+  </script>
+</body>
+</html>
